@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>샘플 택배 라벨</title>
+<style>
+@page{size:A4;margin:8mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#e9edf2;color:#111;font:15px/1.45 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+#bar{position:sticky;top:0;background:#11203a;color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}
+#bar b{margin-right:auto;font-size:14px}
+#bar button{border:0;border-radius:7px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;background:#0d8a6a;color:#fff}
+#bar span{font-size:12.5px;opacity:.85}
+.wrap{max-width:200mm;margin:14px auto}
+.lbl{background:#fff;border:2.5px solid #111;width:194mm;min-height:136mm;padding:7mm 8mm;display:flex;flex-direction:column;gap:4mm}
+.tag{font-size:12px;font-weight:700;color:#fff;background:#111;display:inline-block;padding:1px 8px;border-radius:3px;margin-bottom:2mm}
+.to{border:2px solid #111;border-radius:3mm;padding:4mm 5mm;flex:1}
+.who{font-size:26pt;font-weight:800;line-height:1.2}
+.addr{font-size:17pt;font-weight:600;margin-top:2mm;line-height:1.35;white-space:pre-wrap}
+.tel{font-size:15pt;margin-top:2mm;white-space:pre-wrap}
+.from{border:1px solid #555;border-radius:2mm;padding:3mm 4mm;font-size:11.5pt;line-height:1.35;white-space:pre-wrap}
+.box{display:flex;gap:3mm;font-size:11pt}
+.cont{flex:1;border:1px dashed #555;border-radius:2mm;padding:2mm 3mm;white-space:pre-wrap}
+.care{border:2px solid #c00;color:#c00;font-weight:800;border-radius:2mm;padding:2mm 4mm;display:flex;align-items:center;text-align:center;white-space:pre-wrap;font-size:13pt}
+.no{font-size:9pt;color:#555;text-align:right}
+[contenteditable]:hover{outline:1px dashed #6a8bd0}
+.miss{color:#c00}
+.note{max-width:200mm;margin:10px auto;font-size:13px;color:#444}
+@media print{#bar,.note{display:none}body{background:#fff}.wrap{margin:0}.miss{color:#111}}
+</style>
+</head>
+<body>
+<div id="bar"><b>📦 샘플 택배 라벨</b><span>글자를 눌러 고친 뒤 다시 인쇄할 수 있습니다</span><button onclick="print()">🖨️ 인쇄</button></div>
+<div class="wrap"><div class="lbl">
+ <div class="to"><span class="tag">받는 분</span>
+  <div class="who" id="who" contenteditable></div>
+  <div class="addr" id="addr" contenteditable></div>
+  <div class="tel" id="tel" contenteditable></div>
+ </div>
+ <div class="from" id="from" contenteditable></div>
+ <div class="box"><div class="cont" id="cont" contenteditable></div><div class="care" contenteditable>취급주의
+화학 샘플</div></div>
+ <div class="no" id="no"></div>
+</div></div>
+<p class="note" id="note"></p>
+<script>
+{
+const q=new URLSearchParams(location.hash.slice(1));
+const g=k=>(q.get(k)||'').trim();
+// "1) 홍길동\n2) 김철수" 형식에서 n번째 항목 고르기
+function parts(t){const o=[];for(const l of t.split('\n').map(s=>s.trim()).filter(Boolean)){const m=l.match(/^([\d,\s]+)\)\s*(.*)$/);if(m)o.push({n:m[1].split(',').map(x=>+x).filter(Boolean),v:m[2]});else if(o.length&&o[o.length-1].n)o[o.length-1].v+='\n'+l;else o.push({n:null,v:l})}return o}
+function pick(t,i){const p=parts(t);if(!p.some(x=>x.n))return p.map(x=>x.v).join('\n');return p.filter(x=>x.n&&x.n.includes(i)).map(x=>x.v).join('\n')}
+const person=g('p'),pm=g('pm');
+let idx=0;
+const ps=parts(pm).filter(x=>x.n);
+if(ps.length){const nm=person.replace(/\s*(님|책임|선임|수석|연구원|팀장|부장|차장|과장|대리|교수|박사|실장|이사|대표|매니저|주임|소장|PM).*$/,'').trim();const h=ps.find(x=>nm&&x.v.includes(nm));idx=h?h.n[0]:0}
+const addr=g('a')||(idx?pick(g('pa'),idx):pick(g('pa'),1)||g('pa'));
+const tel=g('t')||(idx?pick(g('pt'),idx):g('pt'));
+const set=(id,v,ph)=>{const e=document.getElementById(id);e.textContent=v||ph||'';if(!v&&ph)e.classList.add('miss')};
+set('who',[g('co'),person].filter(Boolean).join('   '),'받는 분 없음');
+set('addr',addr,'⚠ 주소 없음 — 노션 업체 현황이나 「주소 직접입력」에 주소를 넣어 주세요');
+set('tel',tel?'☎ '+tel:'','☎ ');
+set('from',g('s')||'보내는 분 : 케미폴리오');
+set('cont',g('c')?'내용물 : '+g('c'):'내용물 : ');
+document.getElementById('no').textContent=g('no')?'출고 No. '+g('no'):'';
+document.title='라벨 - '+(g('co')||'샘플');
+if(location.hash.length<2)document.getElementById('note').textContent='노션 출고 대장의 「🏷️ 라벨지 출력하기」 링크로 열어야 내용이 채워집니다.';
+if(addr&&g('co')&&q.get('print')!=='0')setTimeout(()=>print(),400);
+}
+</script>
+</body>
+</html>
