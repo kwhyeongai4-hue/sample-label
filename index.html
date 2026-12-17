@@ -67,7 +67,7 @@ set('cont',g('c')?'내용물 : '+g('c'):'내용물 : ');
 document.getElementById('no').textContent=g('no')?'출고 No. '+g('no'):'';
 document.title='주소지 라벨 - '+(g('co')||'샘플');
 if(location.hash.length<2)document.getElementById('note').textContent='노션 출고 대장의 「📦 주소지 라벨 출력하기」 링크로 열어야 내용이 채워집니다.';
-if(addr&&g('co')&&q.get('print')!=='0')setTimeout(()=>print(),400);
+// 자동 인쇄 없음: 🖨️ 인쇄 버튼으로만 인쇄 (2026/12/17 사용자 요청)
 }
 </script>
 </body>
