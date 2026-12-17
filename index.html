@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>샘플 택배 라벨</title>
+<title>주소지 라벨</title>
 <style>
 @page{size:A4;margin:8mm}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -32,7 +32,7 @@ body{margin:0;background:#e9edf2;color:#111;font:15px/1.45 "Malgun Gothic","Appl
 </style>
 </head>
 <body>
-<div id="bar"><b>📦 샘플 택배 라벨</b><span>글자를 눌러 고친 뒤 다시 인쇄할 수 있습니다</span><button onclick="print()">🖨️ 인쇄</button></div>
+<div id="bar"><b>📦 주소지 라벨</b><span>글자를 눌러 고친 뒤 다시 인쇄할 수 있습니다</span><button onclick="print()">🖨️ 인쇄</button></div>
 <div class="wrap"><div class="lbl">
  <div class="to"><span class="tag">받는 분</span>
   <div class="who" id="who" contenteditable></div>
@@ -65,8 +65,8 @@ set('tel',tel?'☎ '+tel:'','☎ ');
 set('from',g('s')||'보내는 분 : 케미폴리오');
 set('cont',g('c')?'내용물 : '+g('c'):'내용물 : ');
 document.getElementById('no').textContent=g('no')?'출고 No. '+g('no'):'';
-document.title='라벨 - '+(g('co')||'샘플');
-if(location.hash.length<2)document.getElementById('note').textContent='노션 출고 대장의 「🏷️ 라벨지 출력하기」 링크로 열어야 내용이 채워집니다.';
+document.title='주소지 라벨 - '+(g('co')||'샘플');
+if(location.hash.length<2)document.getElementById('note').textContent='노션 출고 대장의 「📦 주소지 라벨 출력하기」 링크로 열어야 내용이 채워집니다.';
 if(addr&&g('co')&&q.get('print')!=='0')setTimeout(()=>print(),400);
 }
 </script>
